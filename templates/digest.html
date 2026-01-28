@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <style>
+    body{font-family: ui-sans-serif, system-ui; background:#0b0f14; color:#e6edf3; padding:24px}
+    .card{border:1px solid #203042; background:#0f1620; border-radius:14px; padding:14px; margin:12px 0}
+    a{color:#9fc5ff; text-decoration:none}
+    .muted{color:#9fb0c0; font-size:12px}
+    .title{font-size:14px; margin:0 0 8px}
+    .score{font-family: ui-monospace; font-size:12px; color:#3ddc97}
+  </style>
+</head>
+<body>
+  <h2>NewsPulse Digest (Preview)</h2>
+  <div class="muted">generated_at: {{ generated_at }}</div>
+  {% for it in items %}
+    <div class="card">
+      <div class="title"><a href="{{ it.url }}" target="_blank">{{ it.title }}</a></div>
+      <div class="muted">event_id={{ it.event_id }} · time_utc={{ it.time_utc }}</div>
+      <div class="score">score={{ "%.2f"|format(it.score) }}</div>
+      <div class="muted">sources: {{ it.sources|join(", ") }}</div>
+    </div>
+  {% endfor %}
+</body>
+</html>

@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: newspulse
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d newspulse"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  agent:
+    build: .
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: admin
+      DB_PASS: password
+      DB_NAME: newspulse
+
+      LLM_BASE_URL: http://host.docker.internal:1234/v1
+      LLM_API_KEY: lm-studio
+      LLM_MODEL: jungzoona_t3q-qwen2.5-14b-v1.0-e3
+
+      RSS_SOURCES: https://feeds.bbci.co.uk/news/technology/rss.xml
+      JOB_INTERVAL_MIN: "5"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: ./api
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: admin
+      DB_PASS: password
+      DB_NAME: newspulse
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:

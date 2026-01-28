@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>NewsPulse Dev Console</title>
+  <link rel="stylesheet" href="/static/styles.css"/>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="dot"></div>
+      <div>
+        <div class="h1">NewsPulse Dev Console</div>
+        <div class="sub">黑色科技风 · 一站式状态 · Developer Mode</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="btnRun" class="btn">Run now</button>
+      <button id="btnRefresh" class="btn">Refresh</button>
+      <label class="chk"><input type="checkbox" id="chkAuto" checked/> auto 5s</label>
+      <label class="chk"><input type="checkbox" id="chkDev"/> dev</label>
+      <span id="clock" class="mono"></span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="tabs">
+      <button class="tab on" data-tab="overview">Overview</button>
+      <button class="tab" data-tab="runs">Runs</button>
+      <button class="tab" data-tab="events">Events</button>
+      <button class="tab" data-tab="sources">Sources</button>
+      <button class="tab" data-tab="notifications">Notifications</button>
+      <button class="tab" data-tab="query">Query</button>
+      <button class="tab" data-tab="settings">Settings</button>
+      <button class="tab" data-tab="policy">Policy</button>
+      <button class="tab" data-tab="health">Health</button>
+      <button class="tab" data-tab="metrics">Metrics</button>
+      <button class="tab" data-tab="digest">Digest</button>
+    </nav>
+
+    <section id="view-overview" class="view">
+      <div class="grid2">
+        <div class="card">
+          <div class="cardTitle">STATUS</div>
+          <div class="kvs">
+            <div class="kv"><div class="k">DB</div><div class="v" id="stDb">--</div></div>
+            <div class="kv"><div class="k">LM Studio</div><div class="v" id="stLm">--</div></div>
+            <div class="kv"><div class="k">RSS</div><div class="v" id="stRss">--</div></div>
+            <div class="kv"><div class="k">Articles</div><div class="v" id="stArticles">--</div></div>
+            <div class="kv"><div class="k">Events</div><div class="v" id="stEvents">--</div></div>
+            <div class="kv"><div class="k">Unread</div><div class="v" id="stUnread">--</div></div>
+          </div>
+          <div class="row">
+            <span class="pill" id="pillRun">RUN: --</span>
+            <span class="pill" id="pillNew">NEW: --</span>
+            <span class="pill" id="pillLLM">LLM: --</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="cardTitle">QUICK STATS</div>
+          <div class="kvs">
+            <div class="kv"><div class="k">24h Success</div><div class="v" id="stSuccessRate">--</div></div>
+            <div class="kv"><div class="k">Avg Duration</div><div class="v" id="stAvgDuration">--</div></div>
+            <div class="kv"><div class="k">Today Events</div><div class="v" id="stTodayEvents">--</div></div>
+            <div class="kv"><div class="k">Queue Depth</div><div class="v" id="stQueueDepth">--</div></div>
+            <div class="kv"><div class="k">Alerts Today</div><div class="v" id="stAlertsToday">--</div></div>
+            <div class="kv"><div class="k">Alert Cap</div><div class="v" id="stAlertCap">--</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardTitle">SYSTEM RESOURCES</div>
+        <div class="kvs">
+          <div class="kv">
+            <div class="k">CPU</div>
+            <div class="v">
+              <div class="resourceBar">
+                <div id="cpuBar" class="bar"></div>
+              </div>
+              <span id="cpuText">-- %</span>
+            </div>
+          </div>
+          <div class="kv">
+            <div class="k">Memory</div>
+            <div class="v">
+              <div class="resourceBar">
+                <div id="memBar" class="bar"></div>
+              </div>
+              <span id="memText">-- %</span>
+            </div>
+          </div>
+          <div class="kv">
+            <div class="k">Temperature</div>
+            <div class="v" id="tempText">-- °C</div>
+          </div>
+          <div class="kv">
+            <div class="k">Disk</div>
+            <div class="v">
+              <div class="resourceBar">
+                <div id="diskBar" class="bar"></div>
+              </div>
+              <span id="diskText">-- %</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardTitle">SOURCES HEALTH</div>
+        <div id="sourcesHealth" class="sourcesGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="cardTitle">USER PREFERENCES</div>
+        <div class="kvs">
+          <div class="kv"><div class="k">Trigger Mode</div><div class="v" id="prefTrigger">--</div></div>
+          <div class="kv"><div class="k">Daily Cap</div><div class="v" id="prefCap">--</div></div>
+          <div class="kv"><div class="k">Quiet Hours</div><div class="v" id="prefQuiet">--</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardTitle">RECENT ERRORS</div>
+        <div id="recentErrors" class="errorsList"></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="cardTitle">LIVE LOGS</div>
+          <div class="row">
+            <span class="mono">run_id</span>
+            <input id="logRunId" class="input mono" placeholder="latest run id"/>
+            <button id="btnLogs" class="btn">Connect</button>
+          </div>
+          <pre id="logBox" class="pre"></pre>
+        </div>
+
+        <div class="card">
+          <div class="cardTitle">24H THROUGHPUT</div>
+          <pre id="throughputBox" class="pre"></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardTitle">DEV RAW JSON</div>
+        <pre id="rawBox" class="pre"></pre>
+      </div>
+    </section>
+
+    <section id="view-runs" class="view hidden">
+      <div class="card"><div class="cardTitle">RUNS</div>
+        <table class="tbl"><thead><tr><th>run_id</th><th>started</th><th>status</th><th>new</th><th>ms</th><th>detail</th></tr></thead><tbody id="runsBody"></tbody></table>
+      </div>
+      <div class="card"><div class="cardTitle">RUN DETAIL</div><pre id="runDetail" class="pre"></pre></div>
+    </section>
+
+    <section id="view-events" class="view hidden">
+      <div class="card"><div class="cardTitle">EVENTS</div>
+        <div class="row">
+          <input id="evtQ" class="input" placeholder="search title..."/>
+          <button id="btnEvt" class="btn">Search</button>
+        </div>
+        <table class="tbl"><thead><tr><th>event_id</th><th>last</th><th>score</th><th>title</th></tr></thead><tbody id="evtBody"></tbody></table>
+      </div>
+      <div class="card"><div class="cardTitle">EVENT DETAIL</div><pre id="evtDetail" class="pre"></pre></div>
+    </section>
+
+    <section id="view-sources" class="view hidden">
+      <div class="card"><div class="cardTitle">SOURCES</div>
+        <div class="row">
+          <input id="srcName" class="input" placeholder="name"/>
+          <input id="srcUrl" class="input" placeholder="rss url"/>
+          <button id="btnAddSource" class="btn">Add</button>
+        </div>
+        <table class="tbl"><thead><tr><th>id</th><th>enabled</th><th>name</th><th>url</th><th>last_ok</th><th>last_error</th></tr></thead><tbody id="srcBody"></tbody></table>
+      </div>
+    </section>
+
+    <section id="view-notifications" class="view hidden">
+      <div class="card"><div class="cardTitle">NOTIFICATIONS</div>
+        <table class="tbl"><thead><tr><th>time</th><th>event</th><th>title</th><th>body</th><th>read</th></tr></thead><tbody id="notiBody"></tbody></table>
+      </div>
+    </section>
+
+    <section id="view-query" class="view hidden">
+      <div class="card"><div class="cardTitle">QUERY ARTICLES</div>
+        <div class="row">
+          <input id="qText" class="input" placeholder="title contains..."/>
+          <input id="qSource" class="input" placeholder="source contains..."/>
+          <button id="btnQuery" class="btn">Search</button>
+          <a class="btn" href="/api/export/articles.csv" target="_blank">Export CSV</a>
+        </div>
+        <pre id="qOut" class="pre"></pre>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view hidden">
+      <div class="grid2">
+        <div class="card">
+          <div class="cardTitle">DAILY ALERT CAP ⚡</div>
+          <div style="padding: 20px 0;">
+            <div class="kvs">
+              <div class="kv">
+                <div class="k">Status</div>
+                <div class="v">
+                  <label class="chk">
+                    <input type="checkbox" id="capEnabled" checked/> 
+                    <span>Enable daily cap</span>
+                  </label>
+                </div>
+              </div>
+              <div class="kv">
+                <div class="k">Today's Usage</div>
+                <div class="v">
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <div class="resourceBar" style="flex: 1;">
+                      <div id="capBar" class="bar" style="width: 0%;"></div>
+                    </div>
+                    <span id="capUsage" class="mono">0 / --</span>
+                  </div>
+                </div>
+              </div>
+              <div class="kv">
+                <div class="k">Daily Limit</div>
+                <div class="v">
+                  <div style="display: flex; align-items: center; gap: 15px;">
+                    <input type="range" id="capSlider" min="1" max="50" value="10" style="flex: 1;"/>
+                    <input type="number" id="capInput" min="1" max="100" value="10" style="width: 60px;"/>
+                  </div>
+                  <div style="margin-top: 10px; font-size: 12px; color: var(--gray);">
+                    Slide to adjust or type custom value (1-100)
+                  </div>
+                </div>
+              </div>
+              <div class="kv">
+                <div class="k">Action</div>
+                <div class="v" style="display: flex; gap: 8px;">
+                  <button id="btnSaveCap" class="btn" style="flex: 1;">💾 Save</button>
+                  <button id="btnResetCap" class="btn" style="flex: 1;">🔄 Reset</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="cardTitle">PUSH PREFERENCES 📱</div>
+          <div style="padding: 20px 0;">
+            <div class="kvs">
+              <div class="kv">
+                <div class="k">Channel</div>
+                <div class="v">
+                  <div style="display: flex; gap: 8px;">
+                    <label class="chk">
+                      <input type="radio" name="pushChannel" value="telegram" checked/> Telegram
+                    </label>
+                    <label class="chk">
+                      <input type="radio" name="pushChannel" value="discord"/> Discord
+                    </label>
+                    <label class="chk">
+                      <input type="radio" name="pushChannel" value="pushover"/> Pushover
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="kv">
+                <div class="k">Trigger Mode</div>
+                <div class="v">
+                  <select id="triggerMode" style="padding: 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg2); color: var(--fg); font-family: inherit;">
+                    <option value="keyword">Keyword Match</option>
+                    <option value="score">Score Based</option>
+                    <option value="hybrid">Hybrid</option>
+                  </select>
+                </div>
+              </div>
+              <div class="kv">
+                <div class="k">Min Sources</div>
+                <div class="v">
+                  <select id="minSources" style="padding: 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg2); color: var(--fg); font-family: inherit;">
+                    <option value="1">1 source</option>
+                    <option value="2">2+ sources</option>
+                    <option value="3">3+ sources</option>
+                    <option value="5">5+ sources</option>
+                  </select>
+                </div>
+              </div>
+              <div class="kv">
+                <div class="k">Quiet Hours</div>
+                <div class="v">
+                  <label class="chk">
+                    <input type="checkbox" id="quietHoursEnabled"/>
+                    <span>Enable quiet hours</span>
+                  </label>
+                  <div style="margin-top: 10px; display: none;" id="quietHoursDiv">
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                      <label>From: <input type="time" id="quietStart" style="padding: 4px;"/></label>
+                      <label>To: <input type="time" id="quietEnd" style="padding: 4px;"/></label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="kv">
+                <div class="k">Action</div>
+                <div class="v">
+                  <button id="btnSavePrefs" class="btn" style="width: 100%;">💾 Save Preferences</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardTitle">PUSH HISTORY</div>
+        <table class="tbl">
+          <thead>
+            <tr><th>Time</th><th>Event</th><th>Title</th><th>Channel</th><th>Status</th></tr>
+          </thead>
+          <tbody id="pushHistoryBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-policy" class="view hidden">
+      <div class="card"><div class="cardTitle">POLICY SIMULATOR</div>
+        <div class="row">
+          <input id="polEventId" class="input mono" placeholder="event_id"/>
+          <button id="btnPolicy" class="btn">Simulate</button>
+        </div>
+        <pre id="polOut" class="pre"></pre>
+      </div>
+    </section>
+
+    <section id="view-health" class="view hidden">
+      <div class="card"><div class="cardTitle">HEALTH</div>
+        <button id="btnHealth" class="btn">Run health check</button>
+        <pre id="healthOut" class="pre"></pre>
+      </div>
+    </section>
+
+    <section id="view-metrics" class="view hidden">
+      <div class="card"><div class="cardTitle">METRICS</div>
+        <button id="btnMetrics" class="btn">Refresh</button>
+        <pre id="metricsOut" class="pre"></pre>
+      </div>
+    </section>
+
+    <section id="view-digest" class="view hidden">
+      <div class="card"><div class="cardTitle">DIGEST PREVIEW</div>
+        <a class="btn" href="/api/digest/preview" target="_blank">Open digest HTML</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
